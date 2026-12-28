@@ -23,7 +23,20 @@ These previews use the plugin’s styles and picker in a browser with sample mes
 
 ## Install
 
-Tested with Pi Roam 1.12.0. The package targets Node.js 26.15.1 or later. Run these commands on the machine where Pi Roam runs.
+Tested with Pi Roam 1.12.0. The package targets Node.js 26.15.1 or later. Run one of the following methods on the machine where Pi Roam is running.
+
+### Install directly from GitHub
+
+Use this method when both Git and npm are available to the Pi Roam server.
+
+```sh
+pi-roam plugin install git:github.com/ztomas-codes/pi-roam-phoenix-theme --yes
+pi-roam apply
+```
+
+### Install from a local folder without npm
+
+Keep the cloned folder in place. Pi Roam loads the plugin from that directory.
 
 ```sh
 git clone https://github.com/ztomas-codes/pi-roam-phoenix-theme.git
