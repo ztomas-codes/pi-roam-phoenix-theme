@@ -1,0 +1,66 @@
+:root:root:root .pc-trigger {
+  display:inline-flex; align-items:center; gap:.625rem; min-width:0; max-width:100%;
+  border:0; border-radius:.625rem; padding:.35rem .65rem; cursor:pointer;
+  background:transparent; color:var(--cg-text); font:500 .84rem var(--cg-font);
+}
+:root:root:root .pc-trigger:hover {background:var(--cg-hover)}
+.pc-trigger span,.pc-row span,.pc-row small {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pc-trigger small {color:var(--cg-muted);font:inherit;white-space:nowrap}
+:root:root:root dialog.pc-panel {
+  --line: var(--cg-border);
+  --ink: var(--cg-text);
+  --quiet: var(--cg-muted);
+  --selected: var(--cg-active);
+  --over: var(--cg-hover);
+  position:fixed; margin:0; padding:0; inset:auto; box-sizing:border-box;
+  width:min(32.5rem,100vw - 16px);height:min(17rem,100dvh - 16px);
+  max-width:none;max-height:none; overflow:hidden; border-radius:.8rem;
+  color:var(--ink); background:var(--cg-bg);
+  border:1px solid var(--line);box-shadow:0 12px 50px #0004,0 2px 6px #0002;
+  font: .8125rem/1.35 var(--semantic-font-family-code,monospace);
+  text-align:left;
+}
+.pc-panel::backdrop {background:rgb(0 0 0 / 12%)}
+:root:root:root .pc-grid {
+  display:grid;height:100%;grid-template-columns:2.875rem minmax(0,1fr) 30%;grid-template-rows:minmax(0,1fr);
+  & * {box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  & nav,& .pc-scroll {overflow:auto;padding:.3125rem;overscroll-behavior:contain}
+  & nav {background:var(--cg-rail);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:.15rem}
+  & hr {border:0;border-bottom:1px solid var(--line);width:100%;margin:.2rem 0}
+  & section {display:flex;flex-direction:column;min-height:0}
+  & header {margin:0 .625rem;height:2.375rem;flex:none;display:flex;align-items:center;gap:.5rem;color:var(--quiet);border-bottom:1px solid var(--line)}
+  & input {flex:1;background:none;border:0;outline:none;font:inherit;color:inherit;padding:0}
+  & input::placeholder {color:var(--quiet)}
+  & header:focus-within {border-color:var(--cg-muted);color:var(--ink)}
+  & button {display:flex;gap:.4rem;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:inherit;border:0;font:inherit;padding:.375rem .5rem;border-radius:.45rem}
+  & button:hover {background:var(--over)}
+  & button[aria-pressed=true] {background:var(--selected)}
+  & button:focus-visible {outline:2px solid var(--cg-text);outline-offset:-2px}
+  & nav button {flex:none;width:2.125rem;height:2.125rem;padding:0;font-size:1.1rem}
+  & b {display:grid;place-items:center;flex:none;width:1.45rem;height:1.45rem;font:600 .68rem var(--cg-font);border-radius:50%;background:var(--line);color:var(--ink)}
+  & .pc-row {display:flex;gap:.15rem;align-items:center}
+  & .pc-row button:first-child {flex:1;justify-content:flex-start;text-align:left}
+  & .pc-row span {flex:1}
+  & small {display:block;color:var(--quiet);font:normal .6875rem/1.25 var(--cg-font)}
+  & .pc-row button:last-child {color:var(--quiet);font-size:1.1rem}
+  & .pc-row button:last-child[aria-pressed=true] {color:var(--cg-text);background:none}
+  & .pc-levels {border-left:1px solid var(--line)}
+  & .pc-levels button {width:100%;justify-content:space-between}
+  & button:disabled {opacity:.5;cursor:default}
+  & p {margin:.5rem;color:var(--quiet);font-size:.85rem}
+}
+@media(max-width:33.5rem){
+  :root:root:root dialog.pc-panel {height:min(22.5rem,100dvh - 16px)}
+  :root:root:root .pc-grid button {min-height:2.25rem}
+  :root:root:root .pc-grid {
+    grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto;
+    & nav {flex-direction:row;border:0;border-bottom:1px solid var(--line)}
+    & hr {display:none}
+    & header {height:2.6rem}
+    & .pc-levels {border:0;border-top:1px solid var(--line)}
+    & .pc-levels header {border:0;height:2rem;font-size:.8rem}
+    & .pc-levels .pc-scroll {display:flex;padding-top:0}
+    & .pc-levels button {width:auto;flex:none;white-space:nowrap}
+    & input {font-size:16px}
+  }
+}

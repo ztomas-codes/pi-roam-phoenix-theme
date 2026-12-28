@@ -1,0 +1,694 @@
+/* Pi Roam 1.12 — ChatGPT-inspired conversation + composer. Conversation and composer ONLY: no sidebar, no globals.
+ *
+ * Pi Roam hashes CSS-module class names, so everything is selected through the stable `data-*` hooks that upstream
+ * puts on the DOM (same approach as modern-design's look.css). No `:global` is needed.
+ * Inherited variables (set by the host, dark and light): --cg-bg --cg-text --cg-muted --cg-surface --cg-bubble
+ * --cg-border --cg-hover --cg-code. Each has a fallback to Pi Roam's own tokens, so nothing breaks if one is missing.
+ * Everything sits inside `:root:root:root:root` (specificity 0,4,0) so it wins over plugin modules without !important.
+ * Sizes in rem so the user's text-size setting still works. No JS, no external assets, no controls hidden. */
+
+:root:root:root:root {
+	--cd-bg: var(--cg-bg, var(--semantic-color-background-canvas));
+	--cd-text: var(--cg-text, var(--semantic-color-text-primary));
+	--cd-muted: var(--cg-muted, var(--semantic-color-text-secondary));
+	--cd-surface: var(--cg-surface, var(--semantic-color-background-canvas));
+	--cd-bubble: var(--cg-bubble, color-mix(in srgb, var(--cd-text) 7%, var(--cd-bg)));
+	--cd-border: var(--cg-border, color-mix(in srgb, var(--cd-text) 12%, transparent));
+	--cd-hover: var(--cg-hover, color-mix(in srgb, var(--cd-text) 8%, transparent));
+	--cd-code: var(--cg-code, color-mix(in srgb, var(--cd-text) 6%, var(--cd-bg)));
+	--cd-shadow-color: light-dark(rgb(0 0 0 / 0.10), rgb(0 0 0 / 0.45));
+	--cd-font: var(--cg-font);
+	--cd-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+/* ---- 1. Column and typography ---- */
+
+:root:root:root:root {
+	@media (width >= 48rem) {
+		& [data-attach-drop] {
+			--semantic-dimension-size-max-width-content-medium: 64rem;
+		}
+	}
+
+	& [data-transcript],
+	& [data-composer] {
+		--semantic-color-text-primary: var(--cd-text);
+		--semantic-color-text-secondary: var(--cd-muted);
+		--semantic-color-border-secondary: var(--cd-border);
+		--semantic-color-background-fill-ghost-neutral-hover: var(--cd-hover);
+		font-family: var(--cd-font);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
+	}
+
+	/* Air between turns. */
+	& [data-row-key]:has([data-transcript-user="own"]) {
+		padding-block: 1.25rem 1.25rem;
+	}
+	& [data-row-key]:not(:has([data-transcript-answer-foot]), [data-row-key="edge"]) + :has([data-transcript-user="own"]) {
+		padding-block-start: 2.25rem;
+	}
+}
+
+/* ---- 2. The assistant: clean text on the page, no box ---- */
+
+:root:root:root:root {
+	& [data-transcript-markdown] {
+		color: var(--cd-text);
+		font-family: var(--cd-font);
+		font-size: 1rem;
+		line-height: 1.75;
+		letter-spacing: -0.003em;
+		font-feature-settings: "cv11", "ss03", "kern", "liga";
+		overflow-wrap: anywhere;
+	}
+	& [data-transcript-markdown] > * > * {
+		margin-block: 1rem 0;
+	}
+	& [data-transcript-markdown] > * > :first-child {
+		margin-block-start: 0;
+	}
+	& [data-transcript-markdown] > * > :is(ul, ol, div, table, pre, blockquote) + * {
+		margin-block-start: 1.375rem;
+	}
+	& [data-transcript-markdown] strong {
+		font-weight: 600;
+	}
+	& [data-transcript-markdown] a {
+		color: var(--cd-text);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--cd-text) 35%, transparent);
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
+		transition: text-decoration-color 120ms ease;
+	}
+	& [data-transcript-markdown] a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	/* Headings: confident, tight, semi-bold. */
+	& [data-transcript-markdown] > * > :is(h1, h2, h3, h4, h5, h6) {
+		margin-block-start: 1.875rem;
+		color: var(--cd-text);
+		font-size: 1.0625rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: -0.012em;
+	}
+	& [data-transcript-markdown] > * > h1 {
+		font-size: 1.5rem;
+		letter-spacing: -0.02em;
+	}
+	& [data-transcript-markdown] > * > h2 {
+		font-size: 1.25rem;
+		letter-spacing: -0.016em;
+	}
+	& [data-transcript-markdown] > * > :is(h1, h2, h3, h4, h5, h6) + * {
+		margin-block-start: 0.625rem;
+	}
+
+	/* Lists. */
+	& [data-transcript-markdown] :is(ul, ol) {
+		padding-inline-start: 0;
+	}
+	& [data-transcript-markdown] li {
+		margin-inline-start: 1.625rem;
+		padding-inline-start: 0.25rem;
+	}
+	& [data-transcript-markdown] li + li {
+		margin-block-start: 0.5rem;
+	}
+	& [data-transcript-markdown] li::marker {
+		color: var(--cd-muted);
+	}
+	& [data-transcript-markdown] li > :is(ul, ol) {
+		margin-block-start: 0.5rem;
+	}
+
+	/* Quote. */
+	& [data-transcript-markdown] blockquote {
+		margin-inline: 0;
+		padding-inline-start: 1rem;
+		border-inline-start: 3px solid var(--cd-border);
+		color: var(--cd-muted);
+	}
+	& [data-transcript-markdown] hr {
+		block-size: 0;
+		margin-block: 1.75rem;
+		border: 0;
+		border-block-start: 1px solid var(--cd-border);
+	}
+
+	/* Tables: hairlines, no boxes. */
+	& [data-transcript] table {
+		--semantic-color-border-secondary: var(--cd-border);
+		border-collapse: collapse;
+		font-size: 0.9375rem;
+		line-height: 1.5;
+	}
+	& [data-transcript] th {
+		color: var(--cd-muted);
+		font-weight: 500;
+		text-align: start;
+	}
+	& [data-transcript] :is(th, td) {
+		padding: 0.5rem 0.875rem 0.5rem 0;
+		border-block-end: 1px solid var(--cd-border);
+	}
+	& [data-transcript] td {
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+/* ---- 3. Code: inline chip and rounded block ---- */
+
+:root:root:root:root {
+	& [data-chip-kind],
+	& [data-transcript] :not(pre) > code {
+		border-radius: 0.375rem;
+	}
+	& [data-transcript] :not(pre) > code {
+		padding: 0.125rem 0.375rem;
+		background: var(--cd-code);
+		box-shadow: inset 0 0 0 1px var(--cd-border);
+		color: var(--cd-text);
+		font-family: var(--cd-mono);
+		font-size: 0.86em;
+		font-weight: 450;
+		letter-spacing: 0;
+		font-feature-settings: normal;
+	}
+	& [data-chip-kind="mention"] {
+		border-color: transparent;
+		background: var(--cd-hover);
+		box-shadow: none;
+	}
+
+	& [data-code-snippet] {
+		--semantic-color-background-fill-secondary: var(--cd-code);
+		overflow: hidden;
+		border-radius: 0.875rem;
+		background: var(--cd-code);
+		box-shadow: inset 0 0 0 1px var(--cd-border);
+		color: var(--cd-text);
+		font-family: var(--cd-mono);
+		font-size: 0.8125rem;
+		line-height: 1.65;
+		letter-spacing: 0;
+		font-feature-settings: normal;
+	}
+	& [data-code-snippet] :is(pre, code) {
+		font-family: var(--cd-mono);
+		font-size: inherit;
+		line-height: inherit;
+		letter-spacing: 0;
+		tab-size: 2;
+	}
+	& [data-code-snippet] pre {
+		padding: 1rem 1.125rem;
+		background: none;
+	}
+	& [data-code-snippet] code {
+		padding: 0;
+		background: none;
+		box-shadow: none;
+		font-size: inherit;
+	}
+	& [data-transcript-markdown] pre:not([data-code-snippet] pre) {
+		padding: 1rem 1.125rem;
+		overflow-x: auto;
+		border-radius: 0.875rem;
+		background: var(--cd-code);
+		box-shadow: inset 0 0 0 1px var(--cd-border);
+		font-family: var(--cd-mono);
+		font-size: 0.8125rem;
+		line-height: 1.65;
+	}
+	/* Notices share the same quiet frame. */
+	& :is([data-transcript], [data-composer]) :is([data-notice], [data-composer-state]) {
+		border-radius: 0.875rem;
+		background: var(--cd-surface);
+		box-shadow: inset 0 0 0 1px var(--cd-border);
+	}
+}
+
+/* ---- 4. Outgoing text and separate metadata ---- */
+
+:root:root:root:root {
+	& [data-transcript-user] > :first-child {
+		max-inline-size: none;
+		min-inline-size: 0;
+		padding: 0;
+		background: transparent;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		color: var(--cd-text);
+		font: 1rem/1.6 var(--cd-font);
+		overflow-wrap: anywhere;
+		& p { margin: 0; }
+		/* Elanor reserves inline space for an absolutely positioned timestamp. */
+		& :is(p, li, div)::after { content: none; }
+		& > :is([class*="message-module_info__"], :has(> time)) {
+			position: static;
+			align-self: flex-end;
+			color: var(--cd-muted);
+			line-height: 1.25;
+		}
+	}
+	/* Keep the timestamp outside the fill. The native grid limits the width once. */
+	& [data-transcript-user="own"] > :first-child {
+		gap: .25rem;
+		& > [class*="message-module_text__"] {
+			box-sizing: border-box;
+			align-self: flex-end;
+			max-inline-size: 100%;
+			padding: .5rem .875rem;
+			border-radius: .875rem .875rem .375rem .875rem;
+			background: var(--cg-bubble);
+		}
+		& > [class*="message-module_info__"] {
+			margin-inline-end: .25rem;
+			&::before { content: none; }
+			& time { font-size: .6875rem; line-height: 1.35; }
+		}
+	}
+	& [data-transcript-user] > :first-child :is(code, [data-chip-kind]) {
+		background: color-mix(in srgb, var(--cd-text) 9%, transparent);
+		box-shadow: none;
+	}
+	& [data-transcript-sender-open] {
+		gap: 0.25rem;
+		color: var(--cd-muted);
+	}
+	& [data-transcript-sender-open] > svg[role="img"] {
+		inline-size: 1rem;
+		block-size: 1rem;
+	}
+}
+
+/* ---- 5. Answer actions and the run's steps: quiet ---- */
+
+:root:root:root:root {
+	@media (hover: hover) {
+		& [data-transcript-answer]:not(:hover, :focus-within) > [data-transcript-answer-foot],
+		& [data-transcript-user]:not(:hover, :focus-within) [data-transcript-actions] {
+			opacity: 0;
+		}
+	}
+	& :is([data-transcript-answer-foot], [data-transcript-actions]) {
+		color: var(--cd-muted);
+		transition: opacity 140ms ease;
+	}
+	& :is([data-transcript-answer-foot], [data-transcript-actions]) button {
+		border-radius: 0.5rem;
+	}
+	& :is([data-transcript-answer-foot], [data-transcript-actions]) button:hover {
+		background: var(--cd-hover);
+		color: var(--cd-text);
+	}
+
+	& :has(> [data-transcript-activity]) {
+		color: var(--cd-muted);
+		font-family: var(--cd-font);
+		font-size: 0.9375rem;
+		line-height: 1.6;
+	}
+	& [data-transcript-activity]:is(:hover, [aria-expanded="true"]) {
+		color: var(--cd-text);
+	}
+	& [data-transcript-to-end] button,
+	& [data-transcript-to-end] button::before {
+		border-radius: 99px;
+	}
+	& [data-transcript-to-end] button::before {
+		background: var(--cd-surface);
+		box-shadow:
+			0 0 0 1px var(--cd-border),
+			0 4px 14px var(--cd-shadow-color);
+	}
+}
+
+/* ---- 6. The composer: floating, rounded ---- */
+
+:root:root:root:root {
+	& [data-composer] {
+		--composer-text-inset: 1.25rem;
+	}
+	& [data-composer-field] {
+		@media (width >= 48rem) { flex-direction: row; align-items: flex-end; }
+		gap: 0;
+		padding: 0.25rem 0.5rem;
+		border: 1px solid var(--cd-border);
+		border-radius: 1.75rem;
+		background: var(--cd-surface);
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 0.04),
+			0 8px 28px var(--cd-shadow-color);
+		transition:
+			border-color 140ms ease,
+			box-shadow 140ms ease;
+
+		&:focus-within {
+			border-color: color-mix(in srgb, var(--cd-text) 28%, transparent);
+			box-shadow:
+				0 1px 2px rgb(0 0 0 / 0.05),
+				0 10px 34px var(--cd-shadow-color);
+		}
+		& [data-icon-button] {
+			--semantic-dimension-size-icon: 1.25rem;
+			margin-block: 0.375rem;
+			border-radius: 99px;
+			color: var(--cd-muted);
+		}
+		& [data-icon-button]:hover {
+			background: var(--cd-hover);
+			color: var(--cd-text);
+		}
+		@media (width >= 48rem) {
+            & > :has([data-message]), & > [data-message] {
+                flex: 1 1 0;
+                min-inline-size: 0;
+                margin: 0;
+            }
+            & > :has([data-composer-send], [data-composer-stop]) {
+                display: contents;
+                & > * { order: 1; }
+                & > [data-composer-attach] { order: -1; margin-inline: 0; }
+            }
+        }
+	}
+	& [data-composer] [data-message] {
+		padding: 0.75rem 0.5rem;
+		color: var(--cd-text);
+		font-family: var(--cd-font);
+		font-size: 1rem;
+		line-height: 1.6;
+		letter-spacing: -0.003em;
+		caret-color: var(--cd-text);
+	}
+	& [data-composer] [data-message]::before {
+		inset-inline: 0.5rem;
+		color: var(--cd-muted);
+	}
+	& [data-composer] [data-message] ::placeholder {
+		color: var(--cd-muted);
+		opacity: 1;
+	}
+
+	/* Send: a filled circle (text color on the page color); quiet while the box is empty. */
+	& [data-composer-send] {
+		color: var(--cd-bg);
+	}
+	& [data-composer-send]::before {
+		inline-size: 2.125rem;
+		block-size: 2.125rem;
+		border-radius: 99px;
+		background: var(--cd-text);
+	}
+	& [data-composer-send][data-disabled] {
+		opacity: 1;
+		color: var(--cd-muted);
+	}
+	& [data-composer-send][data-disabled]::before {
+		background: var(--cd-hover);
+	}
+	& [data-composer-stop] {
+		border: 0;
+		background: none;
+	}
+	& [data-composer-stop]::before {
+		inline-size: 2.125rem;
+		block-size: 2.125rem;
+		border-radius: 99px;
+		background: var(--cd-text);
+	}
+	& [data-composer-stop] > svg {
+		color: var(--cd-bg);
+	}
+
+	/* The row under the box stays visible, but quiet. */
+	& [data-composer-footer] {
+		color: var(--cd-muted);
+		font-family: var(--cd-font);
+		font-size: 0.8125rem;
+	}
+	& [data-composer-footer] button:hover {
+		background: var(--cd-hover);
+		color: var(--cd-text);
+	}
+	& [data-subagents-summary] {
+		border-color: var(--cd-border);
+		border-radius: 1rem;
+		background: var(--cd-surface);
+		box-shadow: none;
+	}
+}
+
+/* ---- 8. Small screens and motion ---- */
+
+@media (width < 48rem) {
+	:root:root:root:root {
+		& [data-transcript-markdown] {
+			font-size: 1rem;
+			line-height: 1.7;
+		}
+		& [data-composer-field] {
+			border-radius: 1.5rem;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root:root:root:root {
+		& :is([data-composer-field], [data-transcript-answer-foot], [data-transcript-actions], [data-transcript-markdown] a) {
+			transition: none;
+		}
+	}
+}
+
+/* Keep the context meter in the composer. */
+:root:root:root [data-composer-figures] :is([data-figure="cache"], [data-figure="cost"]) {
+	display: none;
+}
+
+/* Context first, machine at the trailing edge. */
+:root [data-composer-footer] > div > [data-composer-figures] {
+	order: -1;
+}
+
+/* Context details live in a portal outside the composer. */
+:root:root:root [data-figure-detail="context"] {
+  inline-size: min(18.5rem, 100vw - 1.5rem);
+  padding: .875rem 1rem;
+  background: var(--cg-bg);
+  border: 1px solid var(--cg-border);
+  border-radius: .875rem;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 18%);
+  color: var(--cg-text);
+  & section {
+    min-inline-size: 0;
+    gap: .55rem;
+    font: 400 .8125rem/1.45 var(--cg-font);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+    --part-read: light-dark(#386951,#9ec6b2);
+    --part-written: light-dark(#526b94,#97adcf);
+    --part-input: light-dark(#949494,#717171);
+  }
+  & section + section {
+    margin-block-start: .8rem;
+    padding-block-start: .8rem;
+    border-block-start: 1px solid var(--cg-border);
+  }
+  & header {align-items: baseline; gap: .5rem}
+  & header > * {
+    font: 550 .84375rem/1.4 var(--cg-font);
+    letter-spacing: -.01em;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  & [data-figure-headline] {
+    color: var(--cg-muted);
+    font-size: .75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  & [data-part="used"] { --part: var(--cg-text) }
+  & header + span[aria-hidden] {
+    block-size: .25rem;
+    background: var(--cg-border);
+    gap: 1px;
+  }
+  & dl {gap: .25rem}
+  & dt, & dd span {color: var(--cg-muted)}
+  & dd {color: var(--cg-text); text-align: end}
+  & dt::before {inline-size: .375rem; block-size: .375rem}
+}
+
+/* New chats only. Keep the question, project picker and other composer actions. */
+:root:root:root [data-coding-start-composer] > :has(> [data-coding-start-places]) > svg[viewBox="0 0 4 4"],
+:root:root:root [data-coding-start-composer] [data-onboarding-show-around],
+:root:root:root [data-coding-start-composer] [data-composer-below]:has(> [data-onboarding-show-around]:only-child) {
+	display: none;
+}
+
+/* Place the input slightly below center, leaving room for the mobile keyboard. */
+:root:root:root :is([data-coding-start], [data-coding-project]) > div:has([data-coding-start-composer]) {
+	padding-block-start: max(0px, min(55cqb - 7rem, 100cqb - 17rem));
+}
+
+/* A compact landing area independent of the wider transcript column. */
+:root:root:root:root:root [data-coding-start-composer] {
+	--transcript-composer-hang: 0;
+	inline-size: min(100%, 45rem);
+	margin-inline: auto;
+	gap: 1.15rem;
+	font-family: var(--cg-font);
+	& > :has(> [data-coding-start-places]) {
+		gap: .5rem;
+	}
+	& > :has(> [data-coding-start-places]) > :is(h2, [role="heading"]) {
+		margin: 0;
+		font: 560 clamp(1.5rem, 3.3cqi, 2rem)/1.22 var(--cg-font);
+		letter-spacing: -.042em;
+		text-wrap: balance;
+		color: var(--cg-text);
+	}
+	& [data-coding-start-places] {
+		margin-block-start: 0;
+		font: 400 .84rem/1.5 var(--cg-font);
+		color: var(--cg-muted);
+	}
+	& [data-coding-start-places] button {
+		font-weight: 500;
+		color: color-mix(in srgb, var(--cg-text) 70%, var(--cg-muted));
+	}
+}
+
+/* One surface for the input and its tools, both on start and in a conversation. */
+:root:root:root:root:root :is([data-coding-start-composer], [data-main-foot]) {
+	& [data-composer] {
+		--composer-hang: 0px;
+		border: 1px solid var(--cg-border);
+		border-radius: 1.55rem;
+		background: light-dark(#fff, #121212);
+		padding: .35rem .25rem .4rem;
+		box-shadow: 0 6px 26px light-dark(rgb(0 0 0 / 6%), transparent);
+		transition: border-color 160ms ease;
+		gap: .125rem;
+	}
+	& [data-composer]:focus-within {
+		border-color: color-mix(in srgb, var(--cg-text) 27%, transparent);
+	}
+	& [data-composer-field], & [data-composer-field]:focus-within {
+		background: transparent;
+		box-shadow: none;
+		border: 0;
+		border-radius: 1.25rem;
+	}
+	& [data-composer-footer] {
+		padding-inline: .7rem;
+		color: var(--cg-muted);
+	}
+	@media (width < 36rem) {
+		gap: .8rem;
+		& [data-composer] { border-radius: 1.2rem; }
+		& [data-composer-footer] { padding-inline: .3rem; }
+	}
+}
+
+:root:root:root:root:root [data-main-foot]:has(> [data-composer]) {
+	--session-tool: 2rem;
+	--session-inset: .625rem;
+	& > [data-composer] {
+		box-sizing: border-box;
+		padding: .2rem .25rem .35rem;
+		border-radius: 1.35rem;
+		gap: 0;
+	}
+	& [data-composer-field] {
+		padding: .125rem .375rem;
+	}
+	& [data-composer-field] [data-message] {
+		padding-block: .625rem;
+		line-height: 1.5;
+	}
+	& [data-composer-footer] {
+		box-sizing: border-box;
+		min-block-size: var(--session-tool);
+		padding: 0 .375rem;
+		align-items: center;
+		gap: .125rem .25rem;
+	}
+	& [data-composer-footer] > div {
+		align-items: center;
+		gap: .125rem;
+	}
+	& [data-composer-footer] :is(button, [data-providers-model-trigger]) {
+		border-radius: .6rem;
+	}
+	& [data-providers-model-trigger] {
+		padding-inline: .5rem;
+		font-size: .8125rem;
+		gap: .5rem;
+	}
+	& [data-composer-figures] {
+		margin-inline: 0;
+		color: var(--cg-muted);
+		font: 450 .75rem/1.35 var(--cg-font);
+		font-variant-numeric: tabular-nums;
+	}
+	& [data-figure="context"] {
+		align-items: center;
+		padding-inline: .5rem;
+		gap: .45rem;
+	}
+	& [data-figure="context"] [role="meter"] {
+		max-inline-size: 2.5rem;
+		border-radius: 1rem;
+		overflow: hidden;
+	}
+	& :is([data-sessions-location], [data-coding-here-share]) {
+		color: var(--cg-muted);
+	}
+	& :is([data-sessions-location], [data-coding-here-share]) svg {
+		inline-size: 1.05rem;
+		block-size: 1.05rem;
+	}
+	& [data-coding-here-share] {
+		--chip-fill: transparent;
+		--share-height: 1.05rem;
+		margin: 0;
+		padding: 0;
+		justify-content: center;
+		min-inline-size: var(--session-tool);
+		min-block-size: var(--session-tool);
+		border-radius: .6rem;
+	}
+	& :is([data-coding-here-share], [data-sessions-location]):hover {
+		background: var(--cg-hover);
+		color: var(--cg-text);
+	}
+
+	/* Keep the original Share button, tooltip and keyboard behavior. Only move
+	   the single glyph when the footer is visible and is the last control. */
+	&:has(> [data-composer]:not([data-keyboard-up]) [data-composer-footer]):not(:has([data-composer-below] > * > *))
+		> :has(> [data-coding-here-share]):not(:has([data-subagents-bar], [data-coding-elevated], [data-coding-here-part], [data-coding-here-glyph="lock"])) {
+		inset-block-end: calc(max(var(--dock-room, 1rem) - var(--semantic-dimension-space-padding-small, .375rem), var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) + .35rem + 1px);
+		inset-inline: auto var(--session-inset);
+		inline-size: var(--session-tool);
+		block-size: var(--session-tool);
+		&::before { display: none; }
+		& ~ [data-composer] [data-composer-footer] {
+			padding-inline-end: calc(var(--session-tool) + .5rem);
+		}
+	}
+	@media (pointer: coarse) {
+		--session-tool: 2.75rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		& [data-composer] { transition: none; }
+	}
+}

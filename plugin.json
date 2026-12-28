@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "phoenix.chat",
+  "version": "1.0.0",
+  "title": "Phoenix Theme",
+  "description": "Light and dark conversation styling for Coding and Threads.",
+  "icon": "draw"
+}

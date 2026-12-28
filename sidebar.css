@@ -1,0 +1,355 @@
+/* Coding sidebar and Threads 0.8.1 */
+/* ---- 1. Tokens: map the host's tokens onto the --cg set, for the list and the phone's drawer only ---- */
+
+:root:root:root:root:root :is([data-coding-sidebar], [data-coding-drawer-kept]) {
+	--cg-radius: 0.625rem;
+	--cg-row: 2.25rem;
+
+
+	--semantic-color-background-canvas: var(--cg-rail);
+	--semantic-color-background-fill-ghost-neutral-hover: var(--cg-hover);
+	--semantic-color-background-fill-ghost-neutral-active: var(--cg-active);
+	--semantic-color-text-primary: var(--cg-text);
+	--semantic-color-text-secondary: var(--cg-muted);
+	--semantic-color-icon-secondary: var(--cg-muted);
+	--semantic-color-border-edge: var(--cg-border);
+	--semantic-color-border-secondary: var(--cg-border);
+	--semantic-dimension-radius-small: var(--cg-radius);
+
+	background: var(--cg-rail);
+	color: var(--cg-text);
+	scrollbar-color: color-mix(in srgb, var(--cg-muted) 35%, transparent) transparent;
+	scrollbar-width: thin;
+}
+
+:root:root:root:root:root [data-coding-sidebar] {
+	border-inline-end: 1px solid var(--cg-border);
+}
+
+:root:root:root:root:root [data-coding-sidebar]:not([data-collapsed]) {
+	--rail-row-start: 0.75rem;
+	--rail-row-end: 0.5rem;
+	--rail-inset: 0.5rem;
+}
+
+@media (pointer: coarse) {
+	:root:root:root:root:root :is([data-coding-sidebar], [data-coding-drawer-kept]) {
+		--cg-row: 2.75rem;
+	}
+}
+
+/* ---- 2. Header actions: New / Search as plain, rounded rows with icons ---- */
+
+:root:root:root:root:root [data-coding-rail] {
+	padding-block-start: 0.5rem;
+	gap: 0.875rem;
+}
+
+:root:root:root:root:root [data-coding-rail-actions] {
+	gap: 0.125rem;
+}
+
+:root:root:root:root:root [data-coding-rail-actions] [data-icon-start] {
+	min-block-size: var(--cg-row);
+	border-radius: var(--cg-radius);
+	color: var(--cg-text);
+	font-weight: 400;
+	transition: background-color 120ms ease;
+}
+
+:root:root:root:root:root [data-coding-rail-actions] [data-icon-start] svg {
+	color: var(--cg-muted);
+}
+
+:root:root:root:root:root [data-coding-rail-actions] :is(button, a):not([data-icon-start]) {
+	border-radius: var(--cg-radius);
+	color: var(--cg-muted);
+	transition: background-color 120ms ease, color 120ms ease;
+}
+
+:root:root:root:root:root [data-coding-rail-actions] :is(button, a):is(:hover, :focus-visible) {
+	background: var(--cg-hover);
+	color: var(--cg-text);
+}
+
+:root:root:root:root:root [data-coding-new] {
+	background: transparent;
+	border-radius: var(--cg-radius);
+	color: var(--cg-text);
+}
+
+:root:root:root:root:root [data-coding-new]:hover {
+	background: var(--cg-hover);
+}
+
+/* Keep the Threads view mounted, with a plain heading above it. */
+:root:root:root:root:root [data-coding-rail] {
+  & [class*="_threads_tabs"]:has([role="tab"]:first-of-type[aria-selected="true"]) {display:none}
+  & [data-pc-threads] {
+    flex: 1 0 100%;
+    order: 10;
+    box-sizing: border-box;
+    margin: .875rem 0 0;
+    padding-inline: var(--rail-row-start, .75rem);
+    color: var(--cg-muted);
+    font: 550 .8125rem/1.5 var(--cg-font);
+  }
+  &:not(:has([class*="_threads_tabs"])) [data-pc-threads] {display:none}
+  & [data-coding-rail-actions] > [data-pc-home] {
+    order: -1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--cg-row);
+    height: var(--cg-row);
+    align-self: center;
+    color: var(--cg-muted);
+  }
+  & [data-coding-rail-actions] [data-coding-new] {
+    display: inline-grid;
+    place-content: center;
+    width: var(--cg-row);
+    height: var(--cg-row);
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+    gap: 0;
+  }
+  & [data-coding-new] svg { width: 1.25rem; height: 1.25rem; }
+  & [data-coding-rail-actions] [data-coding-new] ~ button {display:none}
+}
+:root:root:root:root:root [data-coding-rail-foot] :is([data-coding-pi-mark],[data-coding-inbox-entry],[data-coding-things-switch]) {
+  display:none;
+}
+
+/* ---- 4. Group headings: small, muted, no uppercase shouting ---- */
+
+:root:root:root:root:root [data-coding-rail] :is([data-threads-group] > :is(button, [role="button"], h3):first-child, [data-coding-section] h3, [data-coding-pinned-label], [data-coding-things-label], [data-coding-archive-fold]) {
+	color: var(--cg-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.01em;
+	line-height: 1rem;
+}
+
+:root:root:root:root:root [data-coding-rail] :is([data-threads-group], [data-coding-section]) {
+	gap: 0.125rem;
+}
+
+/* Folds are rows too: same radius, same hover, chevron stays the disclosure cue. */
+:root:root:root:root:root [data-coding-rail] :is([data-threads-group] > button[aria-expanded], [data-coding-archive-fold], [data-coding-fold]) {
+	border-radius: var(--cg-radius);
+	transition: background-color 120ms ease, color 120ms ease;
+}
+
+:root:root:root:root:root [data-coding-rail] :is([data-threads-group] > button[aria-expanded], [data-coding-archive-fold], [data-coding-fold]):hover {
+	background: var(--cg-hover);
+	color: var(--cg-text);
+}
+
+:root:root:root:root:root [data-coding-rail] :is([data-threads-group] > button[aria-expanded], [data-coding-archive-fold]) svg {
+	color: var(--cg-muted);
+}
+
+/* ---- 5. Rows: rounded, hover/active fills, two-line hierarchy (title over meta) ---- */
+
+:root:root:root:root:root [data-coding-rail] [data-threads-row] {
+	min-block-size: var(--cg-row);
+	margin-inline: 0;
+	padding-block: 0.375rem;
+	border-radius: var(--cg-radius);
+	background: transparent;
+	transition: background-color 120ms ease;
+}
+
+:root:root:root:root:root [data-coding-rail] [data-coding-row] {
+	color: var(--cg-text);
+	font-weight: 400;
+}
+
+:root:root:root:root:root [data-coding-rail] [data-threads-row]:has([data-active]) [data-coding-row],
+:root:root:root:root:root [data-coding-rail] [data-coding-row][data-active] {
+	font-weight: 500;
+}
+
+/* Non-threads rows (the project tree): the same shape. */
+:root:root:root:root:root [data-coding-rail] :not([data-threads-row] *):has(> [data-coding-row]) {
+	border-radius: var(--cg-radius);
+}
+
+:root:root:root:root:root [data-coding-rail] :is([data-threads-row]:has([data-active]), :not([data-threads-row] *):has(> [data-coding-row][data-active])) {
+	background: var(--cg-active);
+}
+
+@media (hover: hover) and (width >= 48rem) {
+	:root:root:root:root:root [data-coding-rail] [data-threads-row]:hover:not(:has([data-active])),
+	:root:root:root:root:root [data-coding-rail] :not([data-threads-row] *):has(> [data-coding-row]):hover:not(:has(> [data-coding-row][data-active])) {
+		background: var(--cg-hover);
+	}
+
+	/* The time label's fade covers the end of a long name: match the row's actual fill. */
+	:root:root:root:root:root [data-coding-rail] :not([data-threads-row] *):has(> [data-coding-session-time]) {
+		background: linear-gradient(to right, transparent, color-mix(in srgb, var(--cg-rail), var(--cg-hover)) 1rem);
+	}
+}
+
+/* The second line: place, project badge, pull requests. Smaller and quieter than the title. */
+:root:root:root:root:root [data-coding-rail] [data-threads-row] > :last-child:not(:first-child):not([data-coding-row]) {
+	color: var(--cg-muted);
+	font-size: 0.75rem;
+	line-height: 1rem;
+}
+
+/* Status words keep their meaning colors (positive / negative / information / warning); only the neutral one is muted. */
+:root:root:root:root:root [data-coding-rail] [data-threads-row] [data-tone] {
+	font-weight: 500;
+}
+
+/* Project badge and other small chips: a soft, rounded tile instead of a hard box. */
+:root:root:root:root:root [data-coding-rail] [data-threads-row] [style*="--project-hue"] {
+	border-radius: 0.375rem;
+}
+
+/* ---- 6. Status indicators: kept exactly, only tidied ---- */
+
+:root:root:root:root:root [data-coding-rail] [data-session-mark] {
+	flex: none;
+}
+
+:root:root:root:root:root [data-coding-rail] [data-session-mark]:not([data-session-mark="working"])::before {
+	box-shadow: 0 0 0 2px var(--cg-rail);
+}
+
+/* ---- 7. Keyboard: a clear ring inside the row so the scroller never clips it ---- */
+
+:root:root:root:root:root [data-coding-rail] :is([data-threads-row]:has([data-coding-row]:focus-visible), :has(> [data-coding-row]:focus-visible)) {
+	outline: 2px solid var(--semantic-color-focus-ring, var(--cg-text));
+	outline-offset: -2px;
+}
+
+:root:root:root:root:root [data-coding-rail] :is(button, a, [role="button"]):focus-visible {
+	outline-offset: -2px;
+	border-radius: var(--cg-radius);
+}
+
+/* ---- 8. Notes, archive, empty text ---- */
+
+:root:root:root:root:root [data-coding-rail] :is([data-threads-archived] > *, [data-coding-browse] > p) {
+	color: var(--cg-muted);
+	font-size: 0.8125rem;
+}
+
+:root:root:root:root:root [data-coding-rail] [data-threads-archived] > :is(button, span) {
+	border-radius: var(--cg-radius);
+}
+
+/* ---- 9. Foot (profile / inbox) and the phone drawer ---- */
+
+:root:root:root:root:root [data-coding-rail-foot] {
+	border-block-start: 1px solid var(--cg-border);
+	background: var(--cg-rail);
+}
+
+:root:root:root:root:root [data-coding-rail-foot] :is(a, button) {
+	border-radius: var(--cg-radius);
+}
+
+:root:root:root:root:root [data-coding-rail-foot] :is(a, button):hover {
+	background: var(--cg-hover);
+}
+
+@media (width < 48rem) {
+	:root:root:root:root:root [data-coding-drawer-kept] [data-coding-rail] {
+		padding-inline: 0.5rem;
+	}
+
+	:root:root:root:root:root [data-coding-drawer-kept] [data-threads-row] {
+		min-block-size: 2.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root:root:root:root:root :is([data-coding-sidebar], [data-coding-drawer-kept]) * {
+		transition-duration: 0.01ms !important;
+	}
+}
+
+
+/* Threads has no nested project tree. Drop the disclosure and its grid track. */
+:root:root:root [data-coding-rail] [data-threads-row] :has(> [data-coding-fold]):has(> [data-coding-row]) {
+  grid-template-columns: minmax(0, 1fr) fit-content(40%);
+  padding-inline-start: 0;
+  & > [data-coding-fold] { display: none; }
+}
+
+/* Slide the desktop rail off canvas without resizing its scrollable contents.
+   The same width clamp as the splitter keeps custom widths and instant resizing. */
+:root:root:root:root:root:root [data-coding-app="desktop"] {
+	overflow-x: clip;
+	& > [data-coding-sidebar] {
+		--pc-gutter: var(--semantic-dimension-space-padding-x-large, 1rem);
+		--pc-width: min(50%, max(14rem + var(--pc-gutter), var(--rail-width, calc(18rem + var(--pc-gutter)))));
+		box-sizing: border-box;
+		flex: none;
+		inline-size: var(--pc-width);
+		min-inline-size: 0;
+		margin-inline-start: 0;
+		@media (prefers-reduced-motion: no-preference) {
+			transition: margin-inline-start 215ms cubic-bezier(.22,.75,.22,1);
+			& > :has(> [data-coding-rail-scroll]) {
+				transition: opacity 140ms ease, visibility 140ms;
+			}
+		}
+	}
+	& > [data-coding-sidebar][data-collapsed] {
+		position: relative;
+		z-index: 4;
+		margin-inline-start: calc(-1 * var(--pc-width));
+		padding-block-start: 0;
+		overflow: visible;
+		border-color: transparent;
+		border-image: none;
+		background: var(--cg-rail);
+		box-shadow: none;
+		pointer-events: none;
+		& > :not([data-coding-rail-foot]):not(:has([data-coding-rail-foot], [data-coding-rail-scroll])) {
+			display: none;
+		}
+		& > :has(> [data-coding-rail-scroll]) {
+			content-visibility: visible;
+			visibility: hidden;
+			opacity: 0;
+		}
+		& > :has([data-coding-rail-foot]), & [data-coding-rail-foot] {
+			display: contents;
+		}
+		& [data-coding-rail-foot] > :not([data-coding-rail-collapse]) {
+			display: none;
+		}
+		& [data-coding-rail-collapse] {
+			position: absolute;
+			inset-inline-start: calc(100% + .5rem);
+			inset-block-end: max(.75rem, env(safe-area-inset-bottom, 0px));
+			pointer-events: auto;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: 2.25rem;
+			block-size: 2.25rem;
+			margin: 0;
+			color: var(--cg-muted);
+			background: var(--cg-bg);
+			border-radius: .625rem;
+			&:hover, &:focus-visible {
+				background: var(--cg-active);
+				color: var(--cg-text);
+			}
+		}
+	}
+	/* Keep the expand control clear of Attach and the model picker in narrow windows. */
+	@media (width < 72rem) {
+		& > [data-coding-sidebar][data-collapsed] ~ main [data-main-foot] {
+			margin-inline-start: max(0px, 3.25rem - var(--transcript-column-padding, .75rem));
+		}
+	}
+}

@@ -1,0 +1,152 @@
+@font-face {
+  font-family: "Phoenix Inter";
+  src: url("./fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root:root:root {
+  --cg-bg: light-dark(#fff, #000);
+  --cg-rail: light-dark(#f9f9f9, #000);
+  --cg-surface: light-dark(#fff, #0d0d0d);
+  --cg-text: light-dark(#171717, #f3f3f3);
+  --cg-muted: light-dark(#626262, #b4b4b4);
+  --cg-bubble: light-dark(#f3f3f3, #151515);
+  --cg-border: light-dark(rgb(0 0 0 / 11%), rgb(255 255 255 / 13%));
+  --cg-hover: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 6%));
+  --cg-active: light-dark(#eaeaea, #1c1c1c);
+  --cg-code: light-dark(#f7f7f8, #0a0a0a);
+  --cg-font: "Phoenix Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Shared Elanor controls, including portals and the Home route. */
+:root:root:root {
+  --cg-link: light-dark(#171717, #fff);
+  --semantic-color-text-link: var(--cg-link);
+  --semantic-color-text-information: var(--cg-link);
+  --semantic-color-border-information: light-dark(#cacaca, #393939);
+  --semantic-color-text-on-secondary-fill-information: var(--cg-text);
+  --semantic-color-focus-ring: var(--cg-muted);
+  --semantic-color-focus-halo: color-mix(in srgb, var(--cg-text) 18%, transparent);
+  --semantic-color-background-fill-primary: light-dark(#202020, #303030);
+  --semantic-color-background-fill-primary-hover: light-dark(#363636, #404040);
+  --semantic-color-background-fill-primary-active: light-dark(#111, #252525);
+  --semantic-color-background-fill-primary-information: var(--semantic-color-background-fill-primary);
+  --semantic-color-background-fill-primary-information-hover: var(--semantic-color-background-fill-primary-hover);
+  --semantic-color-background-fill-primary-information-active: var(--semantic-color-background-fill-primary-active);
+  --semantic-color-background-fill-secondary-information: var(--cg-bubble);
+  --semantic-color-background-fill-secondary-information-hover: var(--cg-active);
+  --semantic-color-background-fill-secondary-information-active: var(--cg-border);
+  --semantic-color-background-fill-ghost-hover: var(--cg-hover);
+  --semantic-color-background-fill-ghost-active: var(--cg-active);
+  --semantic-color-background-fill-ghost-information-hover: var(--cg-hover);
+  --semantic-color-background-fill-ghost-information-active: var(--cg-active);
+  --semantic-color-background-fill-selected: #707070;
+  --semantic-color-background-fill-selected-hover: #626262;
+  --semantic-color-background-fill-selected-active: #555;
+
+  --semantic-font-family-ui: var(--cg-font);
+  --primitive-font-family-sans-serif: var(--cg-font);
+  --semantic-font-family-prose: var(--cg-font);
+  --semantic-color-background-canvas: var(--cg-bg);
+  --semantic-color-background-surface: var(--cg-surface);
+  --semantic-color-text-primary: var(--cg-text);
+  --semantic-color-text-secondary: var(--cg-muted);
+  --semantic-color-icon-primary: var(--cg-text);
+  --semantic-color-icon-secondary: var(--cg-muted);
+  --semantic-color-border-secondary: var(--cg-border);
+  --semantic-color-background-fill-ghost-neutral-hover: var(--cg-hover);
+  --semantic-color-background-fill-ghost-neutral-active: var(--cg-active);
+}
+:root:root:root:has([data-home-view], [data-home-app]) [data-title-bar-home] {
+  display: none;
+}
+:root:root:root :is([data-home-view], [data-home-app]) {
+  background-color: var(--cg-bg);
+  color: var(--cg-text);
+}
+:root:root:root ::selection {
+  color: var(--cg-text);
+  background: light-dark(#ddd, #454545);
+}
+:root:root:root:has([data-coding-app]) {
+  --semantic-typography-ui-primary-font-size: .875rem;
+  --semantic-typography-ui-label-font-size: .875rem;
+  --primitive-dimension-radius-100: .5rem;
+  --primitive-dimension-radius-200: .75rem;
+  --primitive-dimension-radius-300: 1rem;
+}
+:root:root:root :is([data-coding-app], [data-coding-drawer-kept]) {
+  font-family: var(--cg-font);
+  color: var(--cg-text);
+  background-color: var(--cg-bg);
+}
+
+:root:root:root [data-coding-app] :is(main, [data-frame][data-area="main"]) {
+  background-color: var(--cg-bg);
+}
+:root:root:root [data-coding-app] [data-coding-title-row] {
+  border-block-end-color: transparent;
+}
+:root:root:root [data-coding-app] [data-coding-splitter]:not(:hover,:focus-visible) {
+  background-color: transparent;
+}
+
+/* Pane tabs keep their full drag and click areas. Selection is indicated by text alone. */
+:root:root:root [data-coding-app] [data-pane-tabs] {
+  background: var(--cg-bg);
+
+  &::after { border: 0; }
+  & [data-pane-tab] {
+    background: transparent;
+    color: var(--cg-muted);
+  }
+  & [data-pane-tab]::before { content: none; }
+  & [data-pane-tab]:is(:hover, [data-active]) { color: var(--cg-text); }
+  & [data-pane-tab][data-active] > [role="tab"] { font-weight: 600; }
+  & [data-coding-add], & [data-coding-add]::before { border-radius: 50%; }
+  & [data-coding-add] { color: var(--cg-muted); }
+  & [data-coding-add]:is(:hover, [aria-expanded="true"]) {
+    color: var(--cg-text);
+    background-color: var(--cg-hover);
+  }
+  @media (forced-colors: active) {
+    & [data-pane-tab][data-active] { text-decoration: underline; }
+  }
+}
+
+/* Desktop account link. Leave the phone's initial and menu untouched. */
+:root:root:root [data-title-bar]:not([data-top-bar="phone"]) a[data-account] {
+  --button-fill: transparent;
+  --button-fill-hover: var(--cg-hover);
+  --button-fill-active: var(--cg-active);
+  color: var(--cg-text);
+  font: 500 .8125rem/1.4 var(--cg-font);
+  letter-spacing: -.01em;
+  border-radius: .625rem;
+  padding-inline: .375rem .625rem;
+  min-block-size: 2rem;
+  gap: .5rem;
+  &:focus-visible { outline: 1.5px solid var(--cg-muted); outline-offset: 1px; }
+  &::before {
+    content: "";
+    flex: none;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 36%, var(--cg-muted) 0 17%, transparent 20%),
+      radial-gradient(ellipse 34% 32% at 50% 91%, var(--cg-muted) 94%, transparent 100%),
+      var(--cg-active);
+    box-shadow: inset 0 0 0 1px var(--cg-border);
+  }
+  & [class*="_account_name"] { min-inline-size: 0; color: inherit; font: inherit; }
+}
+@media (forced-colors: active) {
+  :root:root:root [data-title-bar] a[data-account]:focus-visible { outline-color: Highlight; }
+}
+
+/* Desktop sessions already have a title in Threads. Keep the phone's title. */
+:root:root:root [data-title-bar]:not([data-top-bar="phone"]) [data-title-bar-slot="title"]:has([data-coding-title="session"]) {
+  display: none;
+}
